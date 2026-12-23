@@ -1,4 +1,4 @@
-PYTHON ?= python3
+PYTHON ?= python3.14
 VENV   := .venv
 BIN    := $(VENV)/bin
 
@@ -25,8 +25,10 @@ lint: ## Run ruff lint + format check
 	$(BIN)/ruff check .
 	$(BIN)/ruff format --check .
 
+# CVE-2026-137940: Pillow ImageMath crash on a crafted image. Nothing here uses ImageMath,
+# and no fixed release exists yet (latest is 13.0.0). Remove the flag once one ships.
 audit: ## Scan dependencies for known vulnerabilities
-	$(BIN)/pip-audit -r requirements.txt
+	$(BIN)/pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
 ci: test lint audit ## Run tests, lint, and security audit
 
